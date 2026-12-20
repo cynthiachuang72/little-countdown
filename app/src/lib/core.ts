@@ -399,7 +399,7 @@ export function comingUp(state: State, t: Date): Entry[] {
     .map((o) => {
       const s = parse(o.start), n = weekdaysIn(o);
       const range = fmt(s, long) + (o.end && o.end !== o.start ? " – " + fmt(parse(o.end)) : "");
-      return { key: "o" + o.id, date: diff(t, s) < 0 ? t : s, title: o.label, sub: range + " · " + n + " " + plural(n, "workday") + " off", kind: "off" };
+      return { key: "o" + o.id, date: diff(t, s) < 0 ? t : s, title: o.label, sub: range + " · " + n + " " + plural(n, "workday") + " off", kind: "off", id: o.id };
     });
   const appts: Entry[] = upcomingAppts(state, t).map((a) => ({
     key: "a" + a.id, date: parse(a.date), title: a.title, kind: "appt", id: a.id,

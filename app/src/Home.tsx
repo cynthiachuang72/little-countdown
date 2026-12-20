@@ -9,6 +9,7 @@ import {
 import { AddAppointment, NextAppointment } from "./Appointments";
 import BabyHere from "./BabyHere";
 import Celebration from "./Celebration";
+import EditSheet, { type EditTarget } from "./EditSheet";
 import Hero from "./Hero";
 import { BirthdayCard, BreathingDot, CountUp } from "./scenes";
 import LookSheet from "./LookSheet";
@@ -40,6 +41,7 @@ export default function Home() {
   const yearPct = born ? Math.min(100, (diff(born, t) / diff(born, addMonths(born, 12))) * 100) : 0;
   const [babyOpen, setBabyOpen] = useState(false);
   const [lookOpen, setLookOpen] = useState(false);
+  const [editing, setEditing] = useState<EditTarget>(null);
   const [celebrateFrom, setCelebrateFrom] = useState<LookName | null>(null);
   const months = born ? monthsBetween(born, t) : 0;
   const milestoneToday = born ? null : milestones(due, leave, t).find((m) => diff(t, m.date) === 0)?.title ?? null;
@@ -212,7 +214,7 @@ export default function Home() {
             </Card>
           ) : null}
 
-          <NextAppointment t={t} />
+          <NextAppointment t={t} onEdit={(id) => setEditing({ kind: "appt", id })} />
 
           {state.born ? (
             <>
@@ -297,8 +299,16 @@ export default function Home() {
               {entries.length === 0 ? <T v="small" style={{ padding: 16 }}>Nothing on the calendar yet. Add something below.</T> : null}
               {entries.map((e, i) => {
                 const n = diff(t, e.date);
+                const editKind = e.kind === "appt" ? "appt" : e.kind === "mine" ? "item" : e.kind === "off" ? "off" : null;
                 return (
-                  <View key={e.key} style={[s.li, { borderTopColor: c.line, borderTopWidth: i ? StyleSheet.hairlineWidth : 0 }, n === 0 && { backgroundColor: c.sageSoft }]}>
+                  <Pressable
+                    key={e.key}
+                    disabled={!editKind || !e.id}
+                    onPress={() => editKind && e.id && setEditing({ kind: editKind, id: e.id })}
+                    accessibilityRole={editKind ? "button" : undefined}
+                    accessibilityHint={editKind ? "Opens it so you can change it" : undefined}
+                    style={({ pressed }) => [s.li, { borderTopColor: c.line, borderTopWidth: i ? StyleSheet.hairlineWidth : 0 }, n === 0 && { backgroundColor: c.sageSoft }, pressed && { opacity: 0.6 }]}
+                  >
                     <View style={s.days}>
                       <T style={{ fontFamily: f.display, fontSize: 22, lineHeight: 30, fontVariant: ["lining-nums", "tabular-nums"] }}>{n === 0 ? "✓" : n}</T>
                       <T v="small" style={{ fontSize: 11 }}>{n === 0 ? "today" : plural(n, "day")}</T>
@@ -317,10 +327,11 @@ export default function Home() {
                     ) : (
                       <Tag text={e.kind === "off" ? "day off" : "milestone"} tone={e.kind === "off" ? "off" : "auto"} />
                     )}
-                  </View>
+                  </Pressable>
                 );
               })}
             </View>
+            {entries.some((e) => e.kind !== "milestone") ? <T v="small">Tap anything you added to change it.</T> : null}
           </Section>
 
           {/* Appointments */}
@@ -333,10 +344,11 @@ export default function Home() {
             <View style={ui.row}>
               {undated.length === 0 ? <T v="small">Add things without a date, like a first glass of wine or a long hot shower in peace.</T> : null}
               {undated.map((i) => (
-                <View key={i.id} style={[s.chip, { backgroundColor: c.surface, borderColor: c.line }]}>
+                <Pressable key={i.id} onPress={() => setEditing({ kind: "item", id: i.id })} accessibilityRole="button" accessibilityHint="Opens it so you can change it"
+                  style={({ pressed }) => [s.chip, { backgroundColor: c.surface, borderColor: c.line, opacity: pressed ? 0.6 : 1 }]}>
                   <T v="small" color="ink" style={{ flexShrink: 1, fontSize: 14 }}>{i.title}</T>
                   <Remove label={i.title} onPress={() => update((x) => ({ ...x, items: x.items.filter((it) => it.id !== i.id) }))} />
-                </View>
+                </Pressable>
               ))}
             </View>
           </Section>
@@ -371,7 +383,8 @@ export default function Home() {
                   const n = weekdaysIn(o);
                   const past = diff(t, parse(o.end || o.start)) < 0 || parse(o.start) >= leave;
                   return (
-                    <View key={o.id} style={[s.li, { borderTopColor: c.line, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, opacity: past ? 0.5 : 1 }]}>
+                    <Pressable key={o.id} onPress={() => setEditing({ kind: "off", id: o.id })} accessibilityRole="button" accessibilityHint="Opens it so you can change it"
+                      style={({ pressed }) => [s.li, { borderTopColor: c.line, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, opacity: pressed ? 0.6 : past ? 0.5 : 1 }]}>
                       <View style={s.days}>
                         <T style={{ fontFamily: f.display, fontSize: 22, lineHeight: 30, fontVariant: ["lining-nums", "tabular-nums"] }}>{n}</T>
                         <T v="small" style={{ fontSize: 11 }}>{plural(n, "day")}</T>
@@ -381,7 +394,7 @@ export default function Home() {
                         <T v="small">{fmt(parse(o.start), long)}{o.end ? " – " + fmt(parse(o.end), long) : ""}</T>
                       </View>
                       <Remove label={o.label} onPress={() => update((x) => ({ ...x, daysOff: x.daysOff.filter((d) => d.id !== o.id) }))} />
-                    </View>
+                    </Pressable>
                   );
                 })}
               </View>
@@ -422,6 +435,7 @@ export default function Home() {
       <Settings visible={settingsOpen} onClose={() => setSettingsOpen(false)} onBaby={() => { setSettingsOpen(false); setBabyOpen(true); }} />
       <BabyHere visible={babyOpen} onClose={() => setBabyOpen(false)} onArrived={(from) => setCelebrateFrom(from)} />
       <LookSheet visible={lookOpen} onClose={() => setLookOpen(false)} />
+      <EditSheet target={editing} onClose={() => setEditing(null)} />
       <Celebration from={celebrateFrom} onDone={() => setCelebrateFrom(null)} />
     </View>
   );
