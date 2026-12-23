@@ -14,13 +14,14 @@ function whenText(n: number) {
 }
 
 /** A card near the top showing the next appointment, if there is one. */
-export function NextAppointment({ t }: { t: Date }) {
+export function NextAppointment({ t, onEdit }: { t: Date; onEdit: (id: string) => void }) {
   const { c } = usePalette();
   const { state } = useStore();
   const next = upcomingAppts(state, t)[0];
   if (!next) return null;
   const n = diff(t, parse(next.date));
   return (
+    <Pressable onPress={() => onEdit(next.id)} accessibilityRole="button" accessibilityHint="Opens the appointment so you can change it">
     <Card style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 14 }}>
       <View style={[s.iconDot, { backgroundColor: c.roseSoft }]}>
         <Ionicons name="medkit-outline" size={20} color={c.rose} />
@@ -34,6 +35,7 @@ export function NextAppointment({ t }: { t: Date }) {
         <T v="small" style={{ color: n <= 1 ? c.surface : c.rose, fontFamily: fonts.heavy }}>{whenText(n)}</T>
       </View>
     </Card>
+    </Pressable>
   );
 }
 

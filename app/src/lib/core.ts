@@ -72,7 +72,8 @@ export function normalize(raw: unknown): State {
       : Object.keys(r.joys || {}).filter((k) => (r.joys as Record<string, JoyRecord>)[k]?.d),
     reminder: { ...base.reminder, ...(r.reminder || {}) },
     theme: PREGNANCY_LOOKS.includes(r.theme as LookName) ? (r.theme as LookName) : "calm",
-    babyTheme: BABY_LOOKS.includes(r.babyTheme as LookName) ? (r.babyTheme as LookName) : null,
+    // Only kept while baby is here; during pregnancy the after-birth look always comes from the story.
+    babyTheme: r.born && BABY_LOOKS.includes(r.babyTheme as LookName) ? (r.babyTheme as LookName) : null,
     born: typeof r.born === "string" ? r.born : null,
     babyName: typeof r.babyName === "string" ? r.babyName : "",
     v: 1,
@@ -398,7 +399,7 @@ export function comingUp(state: State, t: Date): Entry[] {
     .map((o) => {
       const s = parse(o.start), n = weekdaysIn(o);
       const range = fmt(s, long) + (o.end && o.end !== o.start ? " – " + fmt(parse(o.end)) : "");
-      return { key: "o" + o.id, date: diff(t, s) < 0 ? t : s, title: o.label, sub: range + " · " + n + " " + plural(n, "workday") + " off", kind: "off" };
+      return { key: "o" + o.id, date: diff(t, s) < 0 ? t : s, title: o.label, sub: range + " · " + n + " " + plural(n, "workday") + " off", kind: "off", id: o.id };
     });
   const appts: Entry[] = upcomingAppts(state, t).map((a) => ({
     key: "a" + a.id, date: parse(a.date), title: a.title, kind: "appt", id: a.id,
