@@ -65,7 +65,7 @@ export function CountdownWidget({ babyDays, leaveDays, workdays, week, joy, samp
       <FlexWidget style={{ width: "match_parent", flex: 1, flexDirection: "row", flexGap: 8, marginTop: 8, marginBottom: 8 }}>
         <Tile num={born ? ageNum : babyDays} label={born ? ageUnit : babyDays === 1 ? "day to baby" : "days to baby"}
           soft={C.roseSoft} strong={C.rose} muted={C.muted} font={font} />
-        <Tile num={born ? nextDays : leaveDays} label={born ? (nextDays === 0 ? `${nextTitle} today!` : `days to ${nextTitle}`) : `${workdays} workdays to leave`}
+        <Tile num={born ? nextDays : leaveDays > 0 ? workdays : 0} label={born ? (nextDays === 0 ? `${nextTitle} today!` : `days to ${nextTitle}`) : leaveDays > 0 ? (workdays === 1 ? "workday to leave" : "workdays to leave") : "on leave"}
           soft={C.sageSoft} strong={C.sage} muted={C.muted} font={font} />
       </FlexWidget>
       <TextWidget

@@ -38,7 +38,7 @@ struct Numbers {
   var leftShort = "baby"
   var leftLabel = "days to baby"
   var rightNum: Int = 0
-  var rightShort = "leave"
+  var rightShort = "work"
   var rightLabel = ""
   var tag = ""
   var inline = ""
@@ -86,10 +86,11 @@ func numbers(on date: Date) -> Numbers {
                   workdays: workdays, week: week, joy: joy, isExample: snap == nil, look: snap?.theme ?? "calm", born: snap?.born != nil)
   n.leftNum = n.babyDays
   n.leftLabel = n.babyDays == 1 ? "day to baby" : "days to baby"
-  n.rightNum = n.leaveDays
-  n.rightLabel = "\(workdays) workdays to leave"
+  // Workdays left lead (weekends and days off don't count), matching the app.
+  n.rightNum = n.leaveDays > 0 ? workdays : 0
+  n.rightLabel = n.leaveDays <= 0 ? "on leave" : workdays == 1 ? "workday to leave" : "workdays to leave"
   n.tag = "Week \(week)"
-  n.inline = "\(n.babyDays) days to baby · \(n.leaveDays) to leave"
+  n.inline = "\(n.babyDays) days to baby · \(n.rightNum) workdays left"
 
   if let bornText = snap?.born, let born = dayFormatter.date(from: bornText) {
     // Same rules as babyAge() in the app: days, then weeks, then months, then years.
@@ -127,8 +128,8 @@ struct Entry: TimelineEntry {
 struct Provider: TimelineProvider {
   func placeholder(in context: Context) -> Entry {
     Entry(date: .now, n: Numbers(babyDays: 132, leaveDays: 116, workdays: 76, week: 21, joy: "Plan one more date night before baby arrives.", isExample: true,
-                                 leftNum: 132, leftLabel: "days to baby", rightNum: 116, rightLabel: "76 workdays to leave", tag: "Week 21",
-                                 inline: "132 days to baby · 116 to leave"))
+                                 leftNum: 132, leftLabel: "days to baby", rightNum: 76, rightLabel: "workdays to leave", tag: "Week 21",
+                                 inline: "132 days to baby · 76 workdays left"))
   }
   func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) {
     completion(context.isPreview ? placeholder(in: context) : Entry(date: .now, n: numbers(on: .now)))
