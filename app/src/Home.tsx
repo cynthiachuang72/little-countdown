@@ -193,10 +193,11 @@ export default function Home() {
             </Card>
             <Card tone="sageSoft" style={[s.count, { overflow: "hidden" }]}>
               <T v="label">Leave starts</T>
-              <T v="display" color="sage"><CountUp value={Math.max(0, ld)} animate={look === "calm"} /></T>
-              <T v="strong">{ld <= 0 ? "you're on leave" : plural(ld, "day")}</T>
+              {/* The big number is workdays left (weekends and days off don't count); calendar days go in the small line. */}
+              <T v="display" color="sage"><CountUp value={ld > 0 ? wd.n : 0} animate={look === "calm"} /></T>
+              <T v="strong">{ld <= 0 ? "you're on leave" : wd.n === 0 ? "no more workdays!" : `${plural(wd.n, "workday")} left`}</T>
               <T v="small">
-                {ld > 0 ? `${fmt(leave)} · ${wd.n} ${plural(wd.n, "workday")} left${wd.skipped ? ` after ${wd.skipped} off` : ""}` : "since " + fmt(leave)}
+                {ld > 0 ? `${fmt(leave)} · ${ld} ${plural(ld, "day")} away${wd.skipped ? ` · ${wd.skipped} ${plural(wd.skipped, "day")} off` : ""}` : "since " + fmt(leave)}
               </T>
             </Card>
           </Pressable>
