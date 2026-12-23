@@ -1,0 +1,47 @@
+--- install ---
+65 packages are looking for funding
+  run `npm fund` for details
+
+28 vulnerabilities (1 low, 9 moderate, 17 high, 1 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues possible (including breaking changes), run:
+  npm audit fix --force
+
+Some issues need review, and may require choosing
+a different dependency.
+
+Run `npm audit` for details.
+--- expo install --fix ---
+> npm install
+
+added 1 package, removed 12 packages, changed 40 packages, and audited 626 packages in 3s
+
+65 packages are looking for funding
+  run `npm fund` for details
+
+27 vulnerabilities (9 moderate, 17 high, 1 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues possible (including breaking changes), run:
+  npm audit fix --force
+
+Some issues need review, and may require choosing
+a different dependency.
+
+Run `npm audit` for details.
+› Added config plugin: expo-status-bar
+--- tsc ---
+src/scenes.tsx(41,9): error TS2345: Argument of type '{ resetBeforeIteration: true; }' is not assignable to parameter of type 'LoopAnimationConfig'.
+  Property 'iterations' is missing in type '{ resetBeforeIteration: true; }' but required in type 'LoopAnimationConfig'.
+src/scenes.tsx(74,56): error TS2322: Type 'string[] | number[]' is not assignable to type 'readonly string[]'.
+  Type 'number[]' is not assignable to type 'readonly string[]'.
+    Type 'number' is not assignable to type 'string'.
+--- expo-doctor ---
+Running 20 checks on your project...
+20/20 checks passed. No issues detected!
+Published. exp://u.expo.dev/9bbd6f68-c9c6-4d38-a19e-63ee637a21ac/group/ab7e8b73-05dd-417a-a000-1ccd499a3218
